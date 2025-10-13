@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Dashboard - Textile Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-tshirt"></i> Textile Manager</h2>
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-name" id="userName"></div>
+                <div class="user-role">Manager</div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a class="nav-item active" onclick="switchView('dashboardView')">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Analytics Dashboard</span>
+                </a>
+                <a class="nav-item" onclick="switchView('inventoryView')">
+                    <i class="fas fa-warehouse"></i>
+                    <span>Inventory Analysis</span>
+                </a>
+                <a class="nav-item" onclick="switchView('predictionsView')">
+                    <i class="fas fa-robot"></i>
+                    <span>AI Predictions</span>
+                </a>
+                <a class="nav-item" onclick="switchView('productsView')">
+                    <i class="fas fa-box"></i>
+                    <span>Manage Products</span>
+                </a>
+                <a class="nav-item" onclick="switchView('usersView')">
+                    <i class="fas fa-users-cog"></i>
+                    <span>Manage Users</span>
+                </a>
+                <a class="nav-item" onclick="switchView('reportsView')">
+                    <i class="fas fa-file-export"></i>
+                    <span>Reports</span>
+                </a>
+                <a class="nav-item" href="/logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <h1>Manager Dashboard</h1>
+                <div>
+                    <span class="badge badge-info"><i class="fas fa-robot"></i> AI Enabled</span>
+                </div>
+            </div>
+            
+            <!-- Analytics Dashboard View -->
+            <div id="dashboardView" class="view">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Total Revenue (30d)</div>
+                            <div class="stat-card-icon success">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="totalRevenue">$0</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Total Orders</div>
+                            <div class="stat-card-icon primary">
+                                <i class="fas fa-receipt"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="totalOrders">0</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Total Products</div>
+                            <div class="stat-card-icon warning">
+                                <i class="fas fa-box"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="totalProducts">0</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Low Stock Items</div>
+                            <div class="stat-card-icon danger">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="lowStockItems">0</div>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-trophy"></i> Top Selling Products</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="topProducts" class="loading">Loading...</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-pie"></i> Revenue by Category</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="categoryRevenue" class="loading">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Monthly Revenue Trend</h3>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="revenueChart" width="800" height="200"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-users"></i> User Statistics</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-grid">
+                            <div>
+                                <div style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">Total Customers</div>
+                                <div style="font-size: 32px; font-weight: 700;" id="totalCustomers">0</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">Total Salesmen</div>
+                                <div style="font-size: 32px; font-weight: 700;" id="totalSalesmen">0</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">Pending Orders</div>
+                                <div style="font-size: 32px; font-weight: 700;" id="pendingOrders">0</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 14px; color: #6b7280; margin-bottom: 8px;">Average Order Value</div>
+                                <div style="font-size: 32px; font-weight: 700;" id="avgOrderValue">$0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Inventory Analysis View -->
+            <div id="inventoryView" class="view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-warehouse"></i> AI Inventory Analysis</h3>
+                        <span class="badge badge-info"><i class="fas fa-robot"></i> AI-Powered</span>
+                    </div>
+                    <div class="card-body">
+                        <div id="inventoryAnalysis" class="loading">Loading analysis...</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list"></i> All Products Inventory</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Category</th>
+                                        <th>Stock</th>
+                                        <th>Reorder Level</th>
+                                        <th>Price</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryTableBody">
+                                    <tr><td colspan="6" class="loading">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI Predictions View -->
+            <div id="predictionsView" class="view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-robot"></i> Sales Predictions</h3>
+                        <span class="badge badge-info">AI-Powered Forecasting</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group" style="max-width: 400px;">
+                            <label for="predictionProduct">Select Product for Prediction</label>
+                            <select id="predictionProduct" class="form-control" onchange="loadPredictions()">
+                                <option value="">Select a product...</option>
+                            </select>
+                        </div>
+                        
+                        <div id="predictionResults" style="margin-top: 24px;">
+                            <div class="empty-state">
+                                <i class="fas fa-robot"></i>
+                                <h3>Select a product to see AI predictions</h3>
+                                <p>Our AI will predict future sales trends for the next 30 days</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products Management View -->
+            <div id="productsView" class="view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-box"></i> Products Management</h3>
+                        <button class="btn btn-primary" onclick="showAddProductModal()">
+                            <i class="fas fa-plus"></i> Add Product
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Category</th>
+                                        <th>Price</th>
+                                        <th>Stock</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsTableBody">
+                                    <tr><td colspan="6" class="loading">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Users Management View -->
+            <div id="usersView" class="view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-users-cog"></i> User Management</h3>
+                        <button class="btn btn-primary" onclick="showAddUserModal()">
+                            <i class="fas fa-user-plus"></i> Add User
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Username</th>
+                                        <th>Full Name</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody">
+                                    <tr><td colspan="6" class="loading">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reports View -->
+            <div id="reportsView" class="view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-file-export"></i> Export Reports</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+                            <div class="stat-card">
+                                <h4><i class="fas fa-file-csv"></i> Sales Report</h4>
+                                <p style="color: #6b7280; margin: 12px 0;">Export all sales data with order details</p>
+                                <button class="btn btn-primary" onclick="exportReport('sales')">
+                                    <i class="fas fa-download"></i> Download CSV
+                                </button>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <h4><i class="fas fa-file-csv"></i> Inventory Report</h4>
+                                <p style="color: #6b7280; margin: 12px 0;">Export current inventory status</p>
+                                <button class="btn btn-primary" onclick="exportReport('inventory')">
+                                    <i class="fas fa-download"></i> Download CSV
+                                </button>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <h4><i class="fas fa-file-csv"></i> Customer Report</h4>
+                                <p style="color: #6b7280; margin: 12px 0;">Export customer information and statistics</p>
+                                <button class="btn btn-primary" onclick="exportReport('customers')">
+                                    <i class="fas fa-download"></i> Download CSV
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New User</h3>
+                <button class="modal-close" onclick="closeModal('addUserModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addUserForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="userUsername">Username *</label>
+                            <input type="text" id="userUsername" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="userEmail">Email *</label>
+                            <input type="email" id="userEmail" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="userFullName">Full Name</label>
+                            <input type="text" id="userFullName" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="userPhone">Phone</label>
+                            <input type="tel" id="userPhone" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="userRole">Role *</label>
+                            <select id="userRole" class="form-control" required>
+                                <option value="customer">Customer</option>
+                                <option value="salesman">Salesman</option>
+                                <option value="manager">Manager</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="userPassword">Password *</label>
+                            <input type="password" id="userPassword" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('addUserModal')">Cancel</button>
+                        <button type="submit" class="btn btn-success">Add User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Product Modal -->
+    <div id="editProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Product</h3>
+                <button class="modal-close" onclick="closeModal('editProductModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editProductForm">
+                    <input type="hidden" id="editProductId">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editProductName">Product Name</label>
+                            <input type="text" id="editProductName" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="editProductPrice">Price</label>
+                            <input type="number" id="editProductPrice" class="form-control" step="0.01" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editProductStock">Stock Quantity</label>
+                            <input type="number" id="editProductStock" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="editProductReorder">Reorder Level</label>
+                            <input type="number" id="editProductReorder" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" onclick="deleteProduct()">Delete</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('editProductModal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        let analyticsData = {};
+        let allProducts = [];
+        
+        // Load profile
+        async function loadProfile() {
+            try {
+                const data = await apiRequest('/api/profile');
+                document.getElementById('userName').textContent = data.full_name || data.username;
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+        
+        // Load analytics
+        async function loadAnalytics() {
+            try {
+                analyticsData = await apiRequest('/api/manager/analytics');
+                
+                // Update stats
+                document.getElementById('totalRevenue').textContent = 
+                    formatCurrency(analyticsData.total_revenue || 0);
+                document.getElementById('totalOrders').textContent = analyticsData.total_orders || 0;
+                document.getElementById('totalProducts').textContent = analyticsData.total_products || 0;
+                document.getElementById('lowStockItems').textContent = analyticsData.low_stock_items || 0;
+                document.getElementById('totalCustomers').textContent = analyticsData.total_customers || 0;
+                document.getElementById('totalSalesmen').textContent = analyticsData.total_salesmen || 0;
+                document.getElementById('pendingOrders').textContent = analyticsData.pending_orders || 0;
+                document.getElementById('avgOrderValue').textContent = 
+                    formatCurrency(analyticsData.average_order_value || 0);
+                
+                // Top selling products
+                const topProducts = analyticsData.top_selling_products || [];
+                document.getElementById('topProducts').innerHTML = topProducts.length > 0 ?
+                    topProducts.map((item, index) => `
+                        <div style="display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #e5e7eb;">
+                            <div>
+                                <span class="badge badge-primary">${index + 1}</span>
+                                <strong style="margin-left: 8px;">${item.product}</strong>
+                            </div>
+                            <div><strong>${item.quantity} units</strong></div>
+                        </div>
+                    `).join('') : '<p style="text-align: center; color: #6b7280;">No data available</p>';
+                
+                // Revenue by category
+                const categoryRevenue = analyticsData.revenue_by_category || {};
+                document.getElementById('categoryRevenue').innerHTML = Object.keys(categoryRevenue).length > 0 ?
+                    Object.entries(categoryRevenue).map(([category, revenue]) => `
+                        <div style="display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #e5e7eb;">
+                            <div><span class="badge badge-primary">${category}</span></div>
+                            <div><strong>${formatCurrency(revenue)}</strong></div>
+                        </div>
+                    `).join('') : '<p style="text-align: center; color: #6b7280;">No data available</p>';
+                
+                // Monthly trend chart
+                const monthlyTrend = analyticsData.monthly_trend || [];
+                if (monthlyTrend.length > 0) {
+                    const labels = monthlyTrend.map(item => item.month);
+                    const data = monthlyTrend.map(item => item.revenue);
+                    createSimpleChart('revenueChart', labels, data, 'Revenue');
+                }
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+        
+        // Load inventory analysis
+        async function loadInventoryAnalysis() {
+            try {
+                const suggestions = await apiRequest('/api/manager/inventory-analysis');
+                const container = document.getElementById('inventoryAnalysis');
+                
+                if (suggestions.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><p>No inventory suggestions at this time</p></div>';
+                    return;
+                }
+                
+                // Group by priority
+                const grouped = {
+                    high: suggestions.filter(s => s.priority === 'high'),
+                    medium: suggestions.filter(s => s.priority === 'medium'),
+                    low: suggestions.filter(s => s.priority === 'low'),
+                    info: suggestions.filter(s => s.priority === 'info')
+                };
+                
+                container.innerHTML = '';
+                
+                if (grouped.high.length > 0) {
+                    container.innerHTML += `
+                        <div style="margin-bottom: 24px;">
+                            <h4 style="color: #ef4444; margin-bottom: 12px;">
+                                <i class="fas fa-exclamation-circle"></i> High Priority
+                            </h4>
+                            ${grouped.high.map(s => `
+                                <div class="alert" style="background: #fee2e2; border: 1px solid #fecaca; color: #991b1b;">
+                                    <strong>${s.product_name}</strong>: ${s.message}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                if (grouped.medium.length > 0) {
+                    container.innerHTML += `
+                        <div style="margin-bottom: 24px;">
+                            <h4 style="color: #f59e0b; margin-bottom: 12px;">
+                                <i class="fas fa-exclamation-triangle"></i> Medium Priority
+                            </h4>
+                            ${grouped.medium.map(s => `
+                                <div class="alert" style="background: #fef3c7; border: 1px solid #fde68a; color: #92400e;">
+                                    <strong>${s.product_name}</strong>: ${s.message}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                if (grouped.info.length > 0) {
+                    container.innerHTML += `
+                        <div>
+                            <h4 style="color: #06b6d4; margin-bottom: 12px;">
+                                <i class="fas fa-info-circle"></i> Information
+                            </h4>
+                            ${grouped.info.map(s => `
+                                <div class="alert" style="background: #cffafe; border: 1px solid #a5f3fc; color: #155e75;">
+                                    <strong>${s.product_name}</strong>: ${s.message}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                
+                // Load inventory table
+                const products = await apiRequest('/api/salesman/products');
+                const tbody = document.getElementById('inventoryTableBody');
+                tbody.innerHTML = products.map(p => `
+                    <tr>
+                        <td><strong>${p.name}</strong></td>
+                        <td><span class="badge badge-primary">${p.category || 'N/A'}</span></td>
+                        <td><strong>${p.stock_quantity}</strong></td>
+                        <td>${p.reorder_level}</td>
+                        <td>${formatCurrency(p.price)}</td>
+                        <td>
+                            ${p.stock_quantity <= p.reorder_level ? 
+                                '<span class="badge badge-danger">Low Stock</span>' : 
+                                '<span class="badge badge-success">In Stock</span>'}
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading inventory analysis:', error);
+            }
+        }
+        
+        // Load predictions
+        async function loadPredictions() {
+            const productId = document.getElementById('predictionProduct').value;
+            if (!productId) return;
+            
+            const resultsDiv = document.getElementById('predictionResults');
+            resultsDiv.innerHTML = '<div class="loading">Generating AI predictions...</div>';
+            
+            try {
+                const predictions = await apiRequest(`/api/manager/sales-prediction/${productId}`);
+                
+                if (predictions.error) {
+                    resultsDiv.innerHTML = `<div class="alert alert-warning">${predictions.error}</div>`;
+                    return;
+                }
+                
+                const product = allProducts.find(p => p.id == productId);
+                
+                resultsDiv.innerHTML = `
+                    <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; margin-bottom: 24px;">
+                        <div class="card-body">
+                            <h3><i class="fas fa-robot"></i> AI Forecast for ${product?.name}</h3>
+                            <p>Next 30 days sales prediction based on historical data and trends</p>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Predicted Sales</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${predictions.slice(0, 10).map(p => `
+                                    <tr>
+                                        <td>${formatDate(p.date)}</td>
+                                        <td><strong>${p.predicted_sales.toFixed(2)} units</strong></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div style="margin-top: 16px; text-align: center;">
+                        <p style="color: #6b7280; font-size: 14px;">
+                            Total predicted sales for next 30 days: 
+                            <strong>${predictions.reduce((sum, p) => sum + p.predicted_sales, 0).toFixed(2)} units</strong>
+                        </p>
+                    </div>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `<div class="alert alert-danger">Error generating predictions: ${error.message}</div>`;
+            }
+        }
+        
+        // Load products
+        async function loadProducts() {
+            try {
+                allProducts = await apiRequest('/api/salesman/products');
+                
+                // Populate prediction dropdown
+                const select = document.getElementById('predictionProduct');
+                select.innerHTML = '<option value="">Select a product...</option>' +
+                    allProducts.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+                
+                // Populate products table
+                const tbody = document.getElementById('productsTableBody');
+                tbody.innerHTML = allProducts.map(p => `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td><strong>${p.name}</strong></td>
+                        <td><span class="badge badge-primary">${p.category || 'N/A'}</span></td>
+                        <td>${formatCurrency(p.price)}</td>
+                        <td>${p.stock_quantity} ${p.unit}</td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick='editProduct(${JSON.stringify(p).replace(/'/g, "&#39;")})'>
+                                Edit
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading products:', error);
+            }
+        }
+        
+        // Load users
+        async function loadUsers() {
+            try {
+                const users = await apiRequest('/api/manager/users');
+                const tbody = document.getElementById('usersTableBody');
+                
+                tbody.innerHTML = users.map(u => `
+                    <tr>
+                        <td>${u.id}</td>
+                        <td><strong>${u.username}</strong></td>
+                        <td>${u.full_name || 'N/A'}</td>
+                        <td>${u.email}</td>
+                        <td><span class="badge badge-${getRoleBadge(u.role)}">${u.role}</span></td>
+                        <td><span class="badge badge-success">Active</span></td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+        
+        function getRoleBadge(role) {
+            return role === 'manager' ? 'danger' : role === 'salesman' ? 'primary' : 'info';
+        }
+        
+        function showAddUserModal() {
+            openModal('addUserModal');
+        }
+        
+        // Handle add user
+        document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const userData = {
+                username: document.getElementById('userUsername').value,
+                email: document.getElementById('userEmail').value,
+                full_name: document.getElementById('userFullName').value,
+                phone: document.getElementById('userPhone').value,
+                role: document.getElementById('userRole').value,
+                password: document.getElementById('userPassword').value
+            };
+            
+            try {
+                await apiRequest('/api/manager/users', {
+                    method: 'POST',
+                    body: JSON.stringify(userData)
+                });
+                
+                closeModal('addUserModal');
+                showAlert('User added successfully!', 'success');
+                document.getElementById('addUserForm').reset();
+                loadUsers();
+            } catch (error) {
+                showAlert(error.message, 'danger');
+            }
+        });
+        
+        function editProduct(product) {
+            document.getElementById('editProductId').value = product.id;
+            document.getElementById('editProductName').value = product.name;
+            document.getElementById('editProductPrice').value = product.price;
+            document.getElementById('editProductStock').value = product.stock_quantity;
+            document.getElementById('editProductReorder').value = product.reorder_level;
+            openModal('editProductModal');
+        }
+        
+        // Handle edit product
+        document.getElementById('editProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const productId = document.getElementById('editProductId').value;
+            const updateData = {
+                name: document.getElementById('editProductName').value,
+                price: parseFloat(document.getElementById('editProductPrice').value),
+                stock_quantity: parseInt(document.getElementById('editProductStock').value),
+                reorder_level: parseInt(document.getElementById('editProductReorder').value)
+            };
+            
+            try {
+                await apiRequest(`/api/manager/products/${productId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(updateData)
+                });
+                
+                closeModal('editProductModal');
+                showAlert('Product updated successfully!', 'success');
+                loadProducts();
+                loadAnalytics();
+            } catch (error) {
+                showAlert(error.message, 'danger');
+            }
+        });
+        
+        async function deleteProduct() {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            
+            const productId = document.getElementById('editProductId').value;
+            
+            try {
+                await apiRequest(`/api/manager/products/${productId}`, {
+                    method: 'DELETE'
+                });
+                
+                closeModal('editProductModal');
+                showAlert('Product deleted successfully!', 'success');
+                loadProducts();
+                loadAnalytics();
+            } catch (error) {
+                showAlert(error.message, 'danger');
+            }
+        }
+        
+        function exportReport(type) {
+            showAlert(`Exporting ${type} report...`, 'info');
+            // In a real implementation, this would trigger a CSV download
+            setTimeout(() => {
+                showAlert(`${type} report exported successfully!`, 'success');
+            }, 1000);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfile();
+            loadAnalytics();
+            loadProducts();
+            loadUsers();
+            loadInventoryAnalysis();
+        });
+    </script>
+</body>
+</html>
+

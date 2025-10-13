@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salesman Dashboard - Textile Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-tshirt"></i> Textile Sales</h2>
+            </div>
+            
+            <div class="sidebar-user">
+                <div class="user-name" id="userName"></div>
+                <div class="user-role">Salesman</div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a class="nav-item active" onclick="switchView('dashboardView')">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-item" onclick="switchView('ordersView')">
+                    <i class="fas fa-receipt"></i>
+                    <span>Manage Orders</span>
+                </a>
+                <a class="nav-item" onclick="switchView('newOrderView')">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>New Order</span>
+                </a>
+                <a class="nav-item" onclick="switchView('productsView')">
+                    <i class="fas fa-box"></i>
+                    <span>Products</span>
+                </a>
+                <a class="nav-item" onclick="switchView('customersView')">
+                    <i class="fas fa-users"></i>
+                    <span>Customers</span>
+                </a>
+                <a class="nav-item" href="/logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <h1>Salesman Dashboard</h1>
+                <div>
+                    <button class="btn btn-primary" onclick="switchView('newOrderView')">
+                        <i class="fas fa-plus"></i> New Order
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Dashboard View -->
+            <div id="dashboardView" class="view">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Total Orders</div>
+                            <div class="stat-card-icon primary">
+                                <i class="fas fa-receipt"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="totalOrders">0</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Pending Orders</div>
+                            <div class="stat-card-icon warning">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="pendingOrders">0</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Total Products</div>
+                            <div class="stat-card-icon success">
+                                <i class="fas fa-box"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="totalProducts">0</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-card-header">
+                            <div class="stat-card-title">Total Customers</div>
+                            <div class="stat-card-icon primary">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card-value" id="totalCustomers">0</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list"></i> Recent Orders</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Customer</th>
+                                        <th>Date</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentOrdersBody">
+                                    <tr><td colspan="6" class="loading">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Orders View -->
+            <div id="ordersView" class="view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-receipt"></i> All Orders</h3>
+                        <div>
+                            <select id="filterStatus" class="form-control" onchange="loadOrders()" style="width: 200px;">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="processing">Processing</option>
+                                <option value="shipped">Shipped</option>
+                                <option value="delivered">Delivered</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="allOrdersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Customer</th>
+                                        <th>Date</th>
+                                        <th>Items</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Payment</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="allOrdersBody">
+                                    <tr><td colspan="8" class="loading">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- New Order View -->
+            <div id="newOrderView" class="view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-plus-circle"></i> Create New Order</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="newOrderForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="orderCustomer">Customer *</label>
+                                    <select id="orderCustomer" class="form-control" required>
+                                        <option value="">Select Customer</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="paymentMethod">Payment Method</label>
+                                    <select id="paymentMethod" class="form-control">
+                                        <option value="">Select Method</option>
+                                        <option value="cash">Cash</option>
+                                        <option value="card">Card</option>
+                                        <option value="bank_transfer">Bank Transfer</option>
+                                        <option value="credit">Credit</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="shippingAddr">Shipping Address *</label>
+                                <textarea id="shippingAddr" class="form-control" rows="2" required></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>Order Items</label>
+                                <div id="orderItems">
+                                    <div class="order-item-row" style="display: flex; gap: 12px; margin-bottom: 12px;">
+                                        <select class="form-control product-select" required style="flex: 2;">
+                                            <option value="">Select Product</option>
+                                        </select>
+                                        <input type="number" class="form-control quantity-input" placeholder="Quantity" 
+                                               min="1" step="0.01" required style="flex: 1;">
+                                        <input type="number" class="form-control discount-input" placeholder="Discount" 
+                                               min="0" step="0.01" value="0" style="flex: 1;">
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="addOrderItem()">
+                                    <i class="fas fa-plus"></i> Add Item
+                                </button>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="orderNotesNew">Notes</label>
+                                <textarea id="orderNotesNew" class="form-control" rows="2"></textarea>
+                            </div>
+                            
+                            <div style="text-align: right;">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-check"></i> Create Order
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products View -->
+            <div id="productsView" class="view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-box"></i> Products</h3>
+                        <button class="btn btn-primary" onclick="showAddProductModal()">
+                            <i class="fas fa-plus"></i> Add Product
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Category</th>
+                                        <th>Price</th>
+                                        <th>Stock</th>
+                                        <th>Unit</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsBody">
+                                    <tr><td colspan="6" class="loading">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Customers View -->
+            <div id="customersView" class="view hidden">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-users"></i> Customers</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Joined</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customersBody">
+                                    <tr><td colspan="4" class="loading">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Update Order Status Modal -->
+    <div id="updateOrderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Update Order Status</h3>
+                <button class="modal-close" onclick="closeModal('updateOrderModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="updateOrderForm">
+                    <input type="hidden" id="updateOrderId">
+                    
+                    <div class="form-group">
+                        <label for="updateStatus">Order Status</label>
+                        <select id="updateStatus" class="form-control">
+                            <option value="pending">Pending</option>
+                            <option value="processing">Processing</option>
+                            <option value="shipped">Shipped</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="updatePaymentStatus">Payment Status</label>
+                        <select id="updatePaymentStatus" class="form-control">
+                            <option value="unpaid">Unpaid</option>
+                            <option value="partial">Partial</option>
+                            <option value="paid">Paid</option>
+                        </select>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('updateOrderModal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Product</h3>
+                <button class="modal-close" onclick="closeModal('addProductModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addProductForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productName">Product Name *</label>
+                            <input type="text" id="productName" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productCategory">Category *</label>
+                            <select id="productCategory" class="form-control" required>
+                                <option value="cotton">Cotton</option>
+                                <option value="silk">Silk</option>
+                                <option value="wool">Wool</option>
+                                <option value="synthetic">Synthetic</option>
+                                <option value="linen">Linen</option>
+                                <option value="polyester">Polyester</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productPrice">Price *</label>
+                            <input type="number" id="productPrice" class="form-control" step="0.01" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productStock">Stock Quantity *</label>
+                            <input type="number" id="productStock" class="form-control" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productUnit">Unit</label>
+                            <select id="productUnit" class="form-control">
+                                <option value="meters">Meters</option>
+                                <option value="yards">Yards</option>
+                                <option value="pieces">Pieces</option>
+                                <option value="rolls">Rolls</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productColor">Color</label>
+                            <input type="text" id="productColor" class="form-control">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="productFabricType">Fabric Type</label>
+                            <input type="text" id="productFabricType" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productDescription">Description</label>
+                        <textarea id="productDescription" class="form-control" rows="2"></textarea>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal('addProductModal')">Cancel</button>
+                        <button type="submit" class="btn btn-success">Add Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        let allProducts = [];
+        let allCustomers = [];
+        let allOrders = [];
+        
+        // Load profile
+        async function loadProfile() {
+            try {
+                const data = await apiRequest('/api/profile');
+                document.getElementById('userName').textContent = data.full_name || data.username;
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+        
+        // Load dashboard stats
+        async function loadDashboardStats() {
+            try {
+                const [orders, products, customers] = await Promise.all([
+                    apiRequest('/api/salesman/orders'),
+                    apiRequest('/api/salesman/products'),
+                    apiRequest('/api/salesman/customers')
+                ]);
+                
+                allOrders = orders;
+                allProducts = products;
+                allCustomers = customers;
+                
+                document.getElementById('totalOrders').textContent = orders.length;
+                document.getElementById('pendingOrders').textContent = 
+                    orders.filter(o => o.status === 'pending').length;
+                document.getElementById('totalProducts').textContent = products.length;
+                document.getElementById('totalCustomers').textContent = customers.length;
+                
+                // Load recent orders
+                const recentOrders = orders.slice(0, 5);
+                const tbody = document.getElementById('recentOrdersBody');
+                tbody.innerHTML = recentOrders.map(order => `
+                    <tr>
+                        <td><strong>${order.order_number}</strong></td>
+                        <td>${order.customer_name || 'N/A'}</td>
+                        <td>${formatDate(order.order_date)}</td>
+                        <td><strong>${formatCurrency(order.total_amount)}</strong></td>
+                        <td><span class="badge badge-${getStatusBadge(order.status)}">${order.status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="showUpdateOrderModal(${order.id}, '${order.status}', '${order.payment_status}')">
+                                Update
+                            </button>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6" class="text-center">No orders</td></tr>';
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Load all orders
+        async function loadOrders() {
+            try {
+                const orders = await apiRequest('/api/salesman/orders');
+                allOrders = orders;
+                
+                const filterStatus = document.getElementById('filterStatus')?.value;
+                const filtered = filterStatus ? 
+                    orders.filter(o => o.status === filterStatus) : orders;
+                
+                const tbody = document.getElementById('allOrdersBody');
+                tbody.innerHTML = filtered.map(order => `
+                    <tr>
+                        <td><strong>${order.order_number}</strong></td>
+                        <td>${order.customer_name || 'N/A'}</td>
+                        <td>${formatDate(order.order_date)}</td>
+                        <td>${order.items.length}</td>
+                        <td><strong>${formatCurrency(order.total_amount)}</strong></td>
+                        <td><span class="badge badge-${getStatusBadge(order.status)}">${order.status}</span></td>
+                        <td><span class="badge badge-${getPaymentBadge(order.payment_status)}">${order.payment_status}</span></td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" onclick="showUpdateOrderModal(${order.id}, '${order.status}', '${order.payment_status}')">
+                                Update
+                            </button>
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="8" class="text-center">No orders</td></tr>';
+            } catch (error) {
+                console.error('Error loading orders:', error);
+            }
+        }
+        
+        function getStatusBadge(status) {
+            const badges = {
+                'pending': 'warning',
+                'processing': 'info',
+                'shipped': 'primary',
+                'delivered': 'success',
+                'cancelled': 'danger'
+            };
+            return badges[status] || 'secondary';
+        }
+        
+        function getPaymentBadge(status) {
+            const badges = {
+                'unpaid': 'danger',
+                'partial': 'warning',
+                'paid': 'success'
+            };
+            return badges[status] || 'secondary';
+        }
+        
+        // Load products
+        async function loadProducts() {
+            try {
+                const products = await apiRequest('/api/salesman/products');
+                allProducts = products;
+                
+                const tbody = document.getElementById('productsBody');
+                tbody.innerHTML = products.map(product => `
+                    <tr>
+                        <td><strong>${product.name}</strong></td>
+                        <td><span class="badge badge-primary">${product.category || 'N/A'}</span></td>
+                        <td><strong>${formatCurrency(product.price)}</strong></td>
+                        <td>${product.stock_quantity}</td>
+                        <td>${product.unit}</td>
+                        <td>
+                            ${product.stock_quantity <= product.reorder_level ? 
+                                '<span class="badge badge-danger">Low Stock</span>' : 
+                                '<span class="badge badge-success">In Stock</span>'}
+                        </td>
+                    </tr>
+                `).join('') || '<tr><td colspan="6" class="text-center">No products</td></tr>';
+                
+                // Populate product selects
+                populateProductSelects();
+            } catch (error) {
+                console.error('Error loading products:', error);
+            }
+        }
+        
+        // Load customers
+        async function loadCustomers() {
+            try {
+                const customers = await apiRequest('/api/salesman/customers');
+                allCustomers = customers;
+                
+                const tbody = document.getElementById('customersBody');
+                tbody.innerHTML = customers.map(customer => `
+                    <tr>
+                        <td><strong>${customer.full_name || customer.username}</strong></td>
+                        <td>${customer.email}</td>
+                        <td>${customer.phone || 'N/A'}</td>
+                        <td>${formatDate(customer.created_at)}</td>
+                    </tr>
+                `).join('') || '<tr><td colspan="4" class="text-center">No customers</td></tr>';
+                
+                // Populate customer select
+                const select = document.getElementById('orderCustomer');
+                select.innerHTML = '<option value="">Select Customer</option>' +
+                    customers.map(c => `<option value="${c.id}">${c.full_name || c.username}</option>`).join('');
+            } catch (error) {
+                console.error('Error loading customers:', error);
+            }
+        }
+        
+        function populateProductSelects() {
+            const selects = document.querySelectorAll('.product-select');
+            const html = '<option value="">Select Product</option>' +
+                allProducts.map(p => `<option value="${p.id}" data-price="${p.price}">${p.name} - ${formatCurrency(p.price)}</option>`).join('');
+            selects.forEach(select => select.innerHTML = html);
+        }
+        
+        function addOrderItem() {
+            const container = document.getElementById('orderItems');
+            const newRow = document.createElement('div');
+            newRow.className = 'order-item-row';
+            newRow.style = 'display: flex; gap: 12px; margin-bottom: 12px;';
+            newRow.innerHTML = `
+                <select class="form-control product-select" required style="flex: 2;">
+                    <option value="">Select Product</option>
+                </select>
+                <input type="number" class="form-control quantity-input" placeholder="Quantity" 
+                       min="1" step="0.01" required style="flex: 1;">
+                <input type="number" class="form-control discount-input" placeholder="Discount" 
+                       min="0" step="0.01" value="0" style="flex: 1;">
+                <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            container.appendChild(newRow);
+            populateProductSelects();
+        }
+        
+        // Handle new order submission
+        document.getElementById('newOrderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const items = [];
+            document.querySelectorAll('.order-item-row').forEach(row => {
+                const productId = row.querySelector('.product-select').value;
+                const quantity = parseFloat(row.querySelector('.quantity-input').value);
+                const discount = parseFloat(row.querySelector('.discount-input').value) || 0;
+                
+                if (productId && quantity) {
+                    items.push({ product_id: parseInt(productId), quantity, discount });
+                }
+            });
+            
+            if (items.length === 0) {
+                showAlert('Please add at least one item', 'warning');
+                return;
+            }
+            
+            const orderData = {
+                customer_id: parseInt(document.getElementById('orderCustomer').value),
+                payment_method: document.getElementById('paymentMethod').value,
+                shipping_address: document.getElementById('shippingAddr').value,
+                notes: document.getElementById('orderNotesNew').value,
+                items: items
+            };
+            
+            try {
+                const result = await apiRequest('/api/salesman/orders', {
+                    method: 'POST',
+                    body: JSON.stringify(orderData)
+                });
+                
+                if (result.success) {
+                    showAlert(`Order ${result.order.order_number} created successfully!`, 'success');
+                    document.getElementById('newOrderForm').reset();
+                    switchView('ordersView');
+                    loadOrders();
+                    loadDashboardStats();
+                }
+            } catch (error) {
+                showAlert(error.message, 'danger');
+            }
+        });
+        
+        // Show update order modal
+        function showUpdateOrderModal(orderId, status, paymentStatus) {
+            document.getElementById('updateOrderId').value = orderId;
+            document.getElementById('updateStatus').value = status;
+            document.getElementById('updatePaymentStatus').value = paymentStatus;
+            openModal('updateOrderModal');
+        }
+        
+        // Handle order update
+        document.getElementById('updateOrderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const orderId = document.getElementById('updateOrderId').value;
+            const updateData = {
+                status: document.getElementById('updateStatus').value,
+                payment_status: document.getElementById('updatePaymentStatus').value
+            };
+            
+            try {
+                await apiRequest(`/api/salesman/orders/${orderId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(updateData)
+                });
+                
+                closeModal('updateOrderModal');
+                showAlert('Order updated successfully!', 'success');
+                loadOrders();
+                loadDashboardStats();
+            } catch (error) {
+                showAlert(error.message, 'danger');
+            }
+        });
+        
+        // Show add product modal
+        function showAddProductModal() {
+            openModal('addProductModal');
+        }
+        
+        // Handle add product
+        document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const productData = {
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                description: document.getElementById('productDescription').value,
+                price: parseFloat(document.getElementById('productPrice').value),
+                stock_quantity: parseInt(document.getElementById('productStock').value),
+                unit: document.getElementById('productUnit').value,
+                color: document.getElementById('productColor').value,
+                fabric_type: document.getElementById('productFabricType').value
+            };
+            
+            try {
+                await apiRequest('/api/salesman/products', {
+                    method: 'POST',
+                    body: JSON.stringify(productData)
+                });
+                
+                closeModal('addProductModal');
+                showAlert('Product added successfully!', 'success');
+                document.getElementById('addProductForm').reset();
+                loadProducts();
+                loadDashboardStats();
+            } catch (error) {
+                showAlert(error.message, 'danger');
+            }
+        });
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfile();
+            loadDashboardStats();
+            loadProducts();
+            loadCustomers();
+            loadOrders();
+        });
+    </script>
+</body>
+</html>
+
